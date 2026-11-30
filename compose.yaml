@@ -1,0 +1,26 @@
+services:
+  appworld:
+    image: ghcr.io/stonybrooknlp/appworld:latest
+    working_dir: /run
+    command: ["environment", "--port", "8000", "--root", "/run", "--no-show-usage"]
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - ./.cache/appworld/data:/run/data
+      - ./.cache/appworld/experiments/outputs:/run/experiments/outputs
+
+  litellm:
+    profiles: ["litellm"]
+    image: ghcr.io/berriai/litellm:v1.110.2
+    command: ["--config", "/app/config.yaml", "--host", "0.0.0.0", "--port", "4000"]
+    env_file:
+      - ./.cache/litellm/.env
+    ports:
+      - "127.0.0.1:4000:4000"
+    volumes:
+      - type: bind
+        source: ./.cache/litellm/config.yaml
+        target: /app/config.yaml
+        read_only: true
+        bind:
+          create_host_path: false
